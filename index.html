@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REMATES DON OSO | Catálogo</title>
+  <meta name="description" content="Catálogo de productos de remate. Arma tu pedido y envíalo por WhatsApp.">
+  <meta name="theme-color" content="#1f2933">
+  <link rel="icon" href="imagenes/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="sitio">
+    <div class="sitio__marca">
+      <img id="logo" class="sitio__logo" alt="" width="72" height="72">
+      <div>
+        <h1 id="nombre" class="sitio__nombre">REMATES DON OSO</h1>
+        <p id="eslogan" class="sitio__eslogan"></p>
+      </div>
+    </div>
+    <ul class="sitio__contacto">
+      <li><a id="lnkTel" href="#"></a></li>
+      <li><a id="lnkDir" href="#" target="_blank" rel="noopener"></a></li>
+    </ul>
+  </header>
+  <div class="cinta" aria-hidden="true"></div>
+  <img id="portada" class="portada" alt="" hidden>
+
+  <div class="barra" id="barra">
+    <div class="barra__fila">
+      <label class="buscador">
+        <span class="sr-only">Buscar productos</span>
+        <input id="buscar" type="search" placeholder="Buscar producto..." autocomplete="off">
+      </label>
+      <p id="contador" class="barra__contador" aria-live="polite"></p>
+    </div>
+    <div id="categorias" class="chips" role="group" aria-label="Filtrar por categoría"></div>
+  </div>
+
+  <main>
+    <div id="estado" class="estado" role="status">Cargando catálogo...</div>
+    <div id="lista" class="grilla"></div>
+  </main>
+
+  <footer class="pie">
+    <p id="actualizado"></p>
+    <p>El stock puede cambiar. Tu pedido se confirma por WhatsApp.</p>
+  </footer>
+
+  <button id="btnPedido" class="pedido-flotante" type="button" hidden>
+    <span class="pedido-flotante__n" id="pedidoN">0</span>
+    <span>Ver mi pedido</span>
+    <strong id="pedidoTotal">$0</strong>
+  </button>
+
+  <dialog id="dlgPedido" class="hoja" aria-labelledby="hojaTitulo">
+    <div class="hoja__cab">
+      <h2 id="hojaTitulo">Mi pedido</h2>
+      <button type="button" class="icono" id="cerrarPedido" aria-label="Cerrar">&times;</button>
+    </div>
+    <div id="hojaLista" class="hoja__lista"></div>
+    <div class="hoja__pie">
+      <label class="campo">
+        <span>Tu nombre (opcional)</span>
+        <input id="nombreCliente" type="text" autocomplete="name" maxlength="60">
+      </label>
+      <div class="hoja__total"><span>Total</span><strong id="hojaTotal">$0</strong></div>
+      <button type="button" id="btnWsp" class="btn btn--wsp">Enviar pedido por WhatsApp</button>
+      <div class="hoja__sec">
+        <button type="button" id="btnCopiar" class="btn btn--suave">Copiar pedido</button>
+        <button type="button" id="btnVaciar" class="btn btn--suave">Vaciar</button>
+      </div>
+      <p class="hoja__nota">Es una solicitud: confirmamos disponibilidad por WhatsApp antes de cerrar la venta.</p>
+    </div>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
