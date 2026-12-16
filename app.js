@@ -37,12 +37,15 @@
       p.onerror = function () { p.hidden = true; };
     }
     var tel = $("lnkTel");
-    tel.textContent = "Tel. " + (CFG.telefono || "");
-    tel.href = "tel:" + String(CFG.telefono || "").replace(/[^\d+]/g, "");
+    var num = String(CFG.whatsapp || "").replace(/\D/g, "");
+    $("txtTel").textContent = String(CFG.telefono || "").trim();
+    tel.href = num ? "https://wa.me/" + num : "tel:" + String(CFG.telefono || "").replace(/[^\d+]/g, "");
+    tel.setAttribute("aria-label", "Escríbenos por WhatsApp al " + String(CFG.telefono || "").trim());
     var dir = $("lnkDir");
     var lugar = [CFG.direccion, CFG.ciudad].filter(Boolean).join(", ");
-    dir.textContent = lugar;
-    dir.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lugar);
+    $("txtDir").textContent = lugar;
+    dir.href = CFG.mapa ? CFG.mapa : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lugar);
+    dir.setAttribute("aria-label", "Ver ubicación en el mapa: " + lugar);
   }
 
   /* ---------- Carga ---------- */
@@ -81,17 +84,20 @@
     var cuenta = {};
     productos.forEach(function (p) { var c = p.categoria || "General"; cuenta[c] = (cuenta[c] || 0) + 1; });
     var nombres = Object.keys(cuenta).sort(function (a, b) { return a.localeCompare(b, "es"); });
-    var html = chip("Todas", productos.length);
-    nombres.forEach(function (c) { html += chip(c, cuenta[c]); });
+    if (categoriaActiva !== "Todas" && !cuenta[categoriaActiva]) categoriaActiva = "Todas";
+    var html = opcion("Todas", "Todas las categorías", productos.length);
+    nombres.forEach(function (c) { html += opcion(c, c, cuenta[c]); });
     $("categorias").innerHTML = html;
+    $("categorias").value = categoriaActiva;
   }
-  function chip(nombre, n) {
-    return '<button type="button" class="chip" data-cat="' + esc(nombre) + '" aria-pressed="' +
-      (nombre === categoriaActiva) + '">' + esc(nombre) + "<small>" + n + "</small></button>";
+  function opcion(valor, texto, n) {
+    return '<option value="' + esc(valor) + '">' + esc(texto) + " (" + n + ")</option>";
   }
 
   /* ---------- Tarjetas ---------- */
   var ICONO_CAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>';
+
+  var ICONO_LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg>';
 
   function controlTarjeta(p) {
     var q = carrito[p.codigo] || 0;
@@ -103,7 +109,8 @@
   }
   function tarjeta(p) {
     var foto = p.foto
-      ? '<img src="fotos/' + esc(p.foto) + '" alt="' + esc(p.nombre) + '" loading="lazy" decoding="async" width="400" height="300">'
+      ? '<img src="fotos/' + esc(p.foto) + '" alt="' + esc(p.nombre) + '" loading="lazy" decoding="async" width="400" height="300" data-accion="foto" data-cod="' + esc(p.codigo) + '" role="button" tabindex="0" title="Ver foto en grande">' +
+        '<span class="tarjeta__lupa" aria-hidden="true">' + ICONO_LUPA + "</span>"
       : '<div class="tarjeta__sinfoto">' + ICONO_CAJA + "<span>Sin foto</span></div>";
     var estado = p.estado ? '<span class="tarjeta__estado">' + esc(p.estado) + "</span>" : "";
     var poco = p.stock <= 3;
@@ -211,6 +218,95 @@
     window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
   }
 
+  /* ---------- Visor de fotos con zoom ---------- */
+  var visor = { s: 1, x: 0, y: 0, punteros: {}, inicio: null, movido: false, pinza: null };
+  var ZOOM_TOQUE = 2.5, ZOOM_MAX = 5;
+  function abrirFoto(cod) {
+    var p = porCodigo[cod]; if (!p || !p.foto) return;
+    var img = $("visorImg");
+    img.src = "fotos/" + p.foto; img.alt = p.nombre;
+    $("visorTitulo").textContent = p.nombre;
+    $("dlgFoto").showModal();
+    reiniciarZoom();
+    if (!img.complete) img.onload = reiniciarZoom;
+  }
+  function reiniciarZoom() { visor.s = 1; visor.x = 0; visor.y = 0; aplicarZoom(); }
+  function aplicarZoom() {
+    var img = $("visorImg"), marco = $("visorMarco");
+    if (visor.s <= 1.001) { visor.s = 1; visor.x = 0; visor.y = 0; }
+    else {
+      // que la foto no se salga del marco
+      var m = marco.getBoundingClientRect();
+      var w = img.offsetWidth * visor.s, h = img.offsetHeight * visor.s;
+      var bx = img.offsetLeft, by = img.offsetTop; // posicion sin zoom dentro del marco
+      visor.x = w <= m.width ? (m.width - w) / 2 - bx : Math.min(-bx, Math.max(m.width - bx - w, visor.x));
+      visor.y = h <= m.height ? (m.height - h) / 2 - by : Math.min(-by, Math.max(m.height - by - h, visor.y));
+    }
+    img.style.transform = "translate(" + visor.x + "px," + visor.y + "px) scale(" + visor.s + ")";
+    marco.classList.toggle("zoom", visor.s > 1);
+    $("visorAyuda").textContent = visor.s > 1 ? "Arrastra para moverte. Toca de nuevo para alejar." : "Toca la foto para hacer zoom";
+  }
+  function zoomEn(clienteX, clienteY, nuevaS) {
+    var img = $("visorImg"), m = $("visorMarco").getBoundingClientRect();
+    nuevaS = Math.max(1, Math.min(ZOOM_MAX, nuevaS));
+    // punto tocado, relativo a la esquina de la foto sin zoom
+    var px = clienteX - m.left - img.offsetLeft, py = clienteY - m.top - img.offsetTop;
+    visor.x = px - (px - visor.x) * (nuevaS / visor.s);
+    visor.y = py - (py - visor.y) * (nuevaS / visor.s);
+    visor.s = nuevaS;
+    aplicarZoom();
+  }
+  (function () {
+    var marco = $("visorMarco");
+    function lista() { return Object.keys(visor.punteros).map(function (k) { return visor.punteros[k]; }); }
+    marco.addEventListener("pointerdown", function (e) {
+      try { marco.setPointerCapture(e.pointerId); } catch (er) {}
+      visor.punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ps = lista();
+      if (ps.length === 1) { visor.inicio = { x: e.clientX, y: e.clientY }; visor.movido = false; }
+      if (ps.length === 2) {
+        visor.movido = true;
+        visor.pinza = { d: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, s: visor.s };
+      }
+    });
+    marco.addEventListener("pointermove", function (e) {
+      var prev = visor.punteros[e.pointerId]; if (!prev) return;
+      var ps = lista();
+      if (ps.length >= 2 && visor.pinza) {
+        prev.x = e.clientX; prev.y = e.clientY; ps = lista();
+        var d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+        zoomEn((ps[0].x + ps[1].x) / 2, (ps[0].y + ps[1].y) / 2, visor.pinza.s * d / visor.pinza.d);
+        return;
+      }
+      if (visor.inicio && Math.hypot(e.clientX - visor.inicio.x, e.clientY - visor.inicio.y) > 6) visor.movido = true;
+      if (visor.s > 1 && visor.movido) {
+        visor.x += e.clientX - prev.x; visor.y += e.clientY - prev.y;
+        marco.classList.add("arrastrando");
+        aplicarZoom();
+      }
+      prev.x = e.clientX; prev.y = e.clientY;
+    });
+    function soltar(e) {
+      if (!visor.punteros[e.pointerId]) return;
+      var eraToque = lista().length === 1 && !visor.movido && e.type === "pointerup";
+      delete visor.punteros[e.pointerId];
+      if (lista().length < 2) visor.pinza = null;
+      if (!lista().length) marco.classList.remove("arrastrando");
+      if (eraToque) {
+        if (visor.s > 1) reiniciarZoom(); else zoomEn(e.clientX, e.clientY, ZOOM_TOQUE);
+      }
+    }
+    marco.addEventListener("pointerup", soltar);
+    marco.addEventListener("pointercancel", soltar);
+    marco.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      zoomEn(e.clientX, e.clientY, visor.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
+    }, { passive: false });
+    window.addEventListener("resize", function () { if ($("dlgFoto").open) aplicarZoom(); });
+    $("cerrarFoto").addEventListener("click", function () { $("dlgFoto").close(); });
+    $("dlgFoto").addEventListener("close", function () { visor.punteros = {}; visor.pinza = null; });
+  })();
+
   var tAviso;
   function avisar(t) {
     var a = $("aviso"); a.textContent = t; a.hidden = false;
@@ -224,6 +320,7 @@
     if (a === "agregar" || a === "mas") cambiar(cod, 1);
     else if (a === "menos") cambiar(cod, -1);
     else if (a === "quitar") cambiar(cod, -carrito[cod]);
+    else if (a === "foto") abrirFoto(cod);
     else if (a === "vermas") {
       var d = b.parentNode.querySelector(".tarjeta__desc");
       var abierta = d.classList.toggle("abierta");
@@ -231,12 +328,13 @@
     }
   }
   document.addEventListener("click", accion);
-  $("categorias").addEventListener("click", function (e) {
-    var c = e.target.closest(".chip"); if (!c) return;
-    categoriaActiva = c.getAttribute("data-cat");
-    Array.prototype.forEach.call($("categorias").children, function (x) {
-      x.setAttribute("aria-pressed", x === c ? "true" : "false");
-    });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("data-accion") === "foto") {
+      e.preventDefault(); abrirFoto(e.target.getAttribute("data-cod"));
+    }
+  });
+  $("categorias").addEventListener("change", function () {
+    categoriaActiva = this.value;
     pintarLista();
     window.scrollTo({ top: Math.max(0, $("barra").offsetTop - 0), behavior: "auto" });
   });

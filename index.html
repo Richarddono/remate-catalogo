@@ -6,10 +6,10 @@
   <title>REMATES DON OSO | Catálogo</title>
   <meta name="description" content="Catálogo de productos de remate. Arma tu pedido y envíalo por WhatsApp.">
   <meta name="theme-color" content="#1f2933">
-  <link rel="icon" href="imagenes/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="imagenes/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -22,8 +22,12 @@
       </div>
     </div>
     <ul class="sitio__contacto">
-      <li><a id="lnkTel" href="#"></a></li>
-      <li><a id="lnkDir" href="#" target="_blank" rel="noopener"></a></li>
+      <li><a id="lnkTel" href="#" target="_blank" rel="noopener">
+        <svg class="ico ico--wsp" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 9.9 9.9 5.2 16 5.2s11 4.7 11 10.6-4.9 10.6-11 10.6zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.1 2.9 1.1 3.5.9 4.1.9.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.7-.4z"/></svg>
+        <span id="txtTel"></span></a></li>
+      <li><a id="lnkDir" href="#" target="_blank" rel="noopener">
+        <svg class="ico ico--ubi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        <span id="txtDir"></span></a></li>
     </ul>
   </header>
   <div class="cinta" aria-hidden="true"></div>
@@ -37,7 +41,10 @@
       </label>
       <p id="contador" class="barra__contador" aria-live="polite"></p>
     </div>
-    <div id="categorias" class="chips" role="group" aria-label="Filtrar por categoría"></div>
+    <label class="selector">
+      <span class="selector__txt">Categoría</span>
+      <select id="categorias"></select>
+    </label>
   </div>
 
   <main>
@@ -75,6 +82,17 @@
       </div>
       <p class="hoja__nota">Es una solicitud: confirmamos disponibilidad por WhatsApp antes de cerrar la venta.</p>
     </div>
+  </dialog>
+
+  <dialog id="dlgFoto" class="visor" aria-label="Foto ampliada">
+    <div class="visor__cab">
+      <p id="visorTitulo" class="visor__titulo"></p>
+      <button type="button" class="icono visor__cerrar" id="cerrarFoto" aria-label="Cerrar foto">&times;</button>
+    </div>
+    <div id="visorMarco" class="visor__marco">
+      <img id="visorImg" alt="">
+    </div>
+    <p class="visor__ayuda" id="visorAyuda">Toca la foto para hacer zoom</p>
   </dialog>
 
   <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
