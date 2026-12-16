@@ -27,7 +27,12 @@ button,input{font:inherit;color:inherit}
 .ico--wsp{color:#25d366}
 .ico--ubi{color:#ea4335}
 .cinta{height:12px;background:repeating-linear-gradient(-45deg,var(--amarillo) 0 16px,var(--tinta) 16px 32px)}
-.portada{width:100%;max-height:340px;object-fit:contain;background:#111}
+.sitio--portada{position:relative;isolation:isolate;min-height:clamp(170px,20vw,300px);padding:24px clamp(16px,3vw,40px);background:#111 var(--portada) center/cover no-repeat}
+.sitio--portada::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.72) 100%)}
+.sitio--portada .sitio__eslogan{color:#fff;text-shadow:0 1px 3px #000}
+.sitio--portada .sitio__contacto a{text-shadow:0 1px 3px #000;font-weight:500}
+.sitio--portada .sitio__logo{box-shadow:0 4px 14px rgba(0,0,0,.5)}
+@media (max-width:640px){.sitio--portada{background-position:center;align-content:center}.sitio--portada::before{background:rgba(0,0,0,.55)}}
 
 /* Barra de filtros */
 .barra{position:sticky;top:0;z-index:20;background:var(--papel);border-bottom:1px solid var(--linea);padding:10px 12px 8px}

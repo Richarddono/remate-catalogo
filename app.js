@@ -32,9 +32,13 @@
     var logo = $("logo");
     if (CFG.logo) { logo.src = CFG.logo; logo.alt = "Logo de " + (CFG.nombre || ""); } else { logo.hidden = true; }
     if (CFG.portada) {
-      var p = $("portada");
-      p.src = CFG.portada; p.hidden = false;
-      p.onerror = function () { p.hidden = true; };
+      var img = new Image();
+      img.onload = function () {
+        var h = $("sitio");
+        h.style.setProperty("--portada", 'url("' + CFG.portada.replace(/"/g, '\\"') + '")');
+        h.classList.add("sitio--portada");
+      };
+      img.src = CFG.portada;
     }
     var tel = $("lnkTel");
     var num = String(CFG.whatsapp || "").replace(/\D/g, "");
