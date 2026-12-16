@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}
 .ico--wsp{color:#25d366}
 .ico--ubi{color:#ea4335}
 .cinta{height:12px;background:repeating-linear-gradient(-45deg,var(--amarillo) 0 16px,var(--tinta) 16px 32px)}
-.portada{width:100%;max-height:300px;object-fit:cover}
+.portada{width:100%;max-height:340px;object-fit:contain;background:#111}
 
 /* Barra de filtros */
 .barra{position:sticky;top:0;z-index:20;background:var(--papel);border-bottom:1px solid var(--linea);padding:10px 12px 8px}
